@@ -1,0 +1,157 @@
+@model InmobiliariaWeb.Models.Cliente
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Cliente</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Documento" class="control-label"></label>
+                <input asp-for="Documento" class="form-control" />
+                <span asp-validation-for="Documento" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Telefono" class="control-label"></label>
+                <input asp-for="Telefono" class="form-control" />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImagenFile" class="control-label"></label>
+                <input asp-for="ImagenFile" class="form-control" type="file" />
+                <span asp-validation-for="ImagenFile" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <input asp-for="Observaciones" class="form-control" />
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <!-- Modal for Cropping -->
+    <div class="modal fade" id="cropModal" tabindex="-1" role="dialog" aria-labelledby="cropModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cropModalLabel">Recortar Imagen</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="img-container" style="max-height: 500px;">
+                        <img id="imageToCrop" src="" style="width: 100%; display: block;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelCrop">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="cropImageBtn">Recortar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            var $modal = $('#cropModal');
+            var image = document.getElementById('imageToCrop');
+            var cropper;
+            var $inputImage = $('#ImagenFile');
+
+            $inputImage.on('change', function (e) {
+                var files = e.target.files;
+                var done = function (url) {
+                    $inputImage.val(''); // Clear value to allow re-selection if cancelled
+                    image.src = url;
+                    $modal.modal('show');
+                };
+                var reader;
+                var file;
+                var url;
+
+                if (files && files.length > 0) {
+                    file = files[0];
+
+                    if (URL) {
+                        done(URL.createObjectURL(file));
+                    } else if (FileReader) {
+                        reader = new FileReader();
+                        reader.onload = function (e) {
+                            done(reader.result);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }
+            });
+
+            $modal.on('shown.bs.modal', function () {
+                cropper = new Cropper(image, {
+                    aspectRatio: 1, // Square crop for profile picture
+                    viewMode: 1,
+                });
+            }).on('hidden.bs.modal', function () {
+                cropper.destroy();
+                cropper = null;
+            });
+
+            $('#cancelCrop').click(function() {
+                $modal.modal('hide');
+                $inputImage.val(''); // Clear input if cancelled
+            });
+
+            $('#cropImageBtn').click(function () {
+                var canvas;
+
+                $modal.modal('hide');
+
+                if (cropper) {
+                    canvas = cropper.getCroppedCanvas({
+                        width: 400, // Resize for storage efficiency
+                        height: 400,
+                    });
+
+                    canvas.toBlob(function (blob) {
+                        // Create a new File object
+                        var file = new File([blob], "profile_cropped.jpg", { type: "image/jpeg" });
+                        
+                        // Use DataTransfer to simulate file input
+                        var dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(file);
+                        
+                        // Update the input with the new file
+                        document.getElementById('ImagenFile').files = dataTransfer.files;
+                    }, 'image/jpeg');
+                }
+            });
+        });
+    </script>
+}

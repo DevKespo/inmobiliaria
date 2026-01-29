@@ -1,0 +1,137 @@
+:root {
+    --primary-color: #00d2d3; /* Teal Accent */
+    --secondary-color: #576574; /* Gray */
+    --bg-dark: #222f3e; /* Panel/Card BG */
+    --bg-darker: #10151b; /* Body BG */
+    --text-light: #f1f2f6;
+    --text-muted: #bdc3c7;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  background-color: var(--bg-darker);
+  color: var(--text-light);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Navbar */
+.navbar {
+    background-color: var(--bg-dark) !important;
+    border-bottom: 3px solid var(--primary-color) !important;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: var(--primary-color) !important;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    color: var(--text-light) !important;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.nav-link:hover {
+    color: var(--primary-color) !important;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #10151b; /* Dark text on teal for contrast */
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.btn-primary:hover {
+    background-color: #00b8b9;
+    border-color: #00b8b9;
+    color: #000;
+}
+
+.btn-secondary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+/* Cards */
+.card {
+    background-color: var(--bg-dark);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.card-title {
+    color: var(--primary-color);
+}
+
+/* Forms */
+.form-control, .form-select {
+    background-color: rgba(255,255,255,0.05); /* Semi-transparent */
+    border: 1px solid var(--secondary-color);
+    color: var(--text-light);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: rgba(255,255,255,0.1);
+    color: var(--text-light);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(0, 210, 211, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+/* Tables */
+.table {
+    color: var(--text-light);
+    border-color: var(--secondary-color);
+}
+
+.table thead th {
+    border-bottom: 2px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+.table-hover tbody tr:hover {
+    color: var(--text-light);
+    background-color: rgba(0, 210, 211, 0.05);
+}
+
+/* Links */
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+a:hover {
+    color: #5ffbf1;
+    text-decoration: underline;
+}
+
+/* Utilities */
+hr {
+    border-top: 1px solid var(--secondary-color);
+    opacity: 0.5;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+footer {
+    background-color: var(--bg-dark);
+    color: var(--text-muted);
+    border-top: 1px solid var(--secondary-color) !important;
+}

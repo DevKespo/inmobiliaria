@@ -1,0 +1,140 @@
+@model InmobiliariaWeb.Models.Inmueble
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Inmueble</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="Codigo" />
+            <div class="form-group mb-3">
+                <label asp-for="Codigo" class="control-label"></label>
+                <input asp-for="Codigo" class="form-control" disabled />
+                <small class="text-muted">El código no puede ser modificado</small>
+            </div>
+            <div class="form-group mb-3">
+                <label class="control-label">Imágenes Actuales</label>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.Imagenes != null)
+                    {
+                        @foreach (var img in Model.Imagenes)
+                        {
+                            <div class="position-relative" style="width: 100px;">
+                                <img src="@img.Ruta" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;" />
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" style="padding: 0 5px;" data-bs-toggle="modal" data-bs-target="#deleteImageModal-@img.Id">&times;</button>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Agregar Imágenes</label>
+                <input type="file" name="archivos" multiple class="form-control" accept=".jpg,.jpeg,.png" />
+            </div>
+            <div class="form-group mb-3">
+                <label class="control-label">Propietarios / Vendedores</label>
+                <select name="clientesIds" class="form-control" asp-items="ViewBag.Clientes" multiple></select>
+            </div>
+             <div class="form-group mb-3">
+                <label class="control-label">Inquilino (Opcional)</label>
+                <select name="inquilinoId" class="form-control" asp-items="ViewBag.Inquilinos">
+                    <option value="">-- Sin Inquilino --</option>
+                </select>
+            </div>
+            <div class="form-group form-check mb-3">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="Disponible" /> @Html.DisplayNameFor(model => model.Disponible)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="Tipo" class="control-label"></label>
+                <input asp-for="Tipo" class="form-control" />
+                <span asp-validation-for="Tipo" class="text-danger"></span>
+            </div>
+             <div class="form-group">
+                <label asp-for="Moneda" class="control-label"></label>
+                <select asp-for="Moneda" class="form-control">
+                    <option value="USD">USD</option>
+                    <option value="ARS">ARS</option>
+                </select>
+                <span asp-validation-for="Moneda" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Direccion" class="control-label"></label>
+                <input asp-for="Direccion" class="form-control" />
+                <span asp-validation-for="Direccion" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Localidad" class="control-label"></label>
+                <input asp-for="Localidad" class="form-control" />
+                <span asp-validation-for="Localidad" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Precio" class="control-label"></label>
+                <input asp-for="Precio" class="form-control" />
+                <span asp-validation-for="Precio" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Operacion" class="control-label"></label>
+                <input asp-for="Operacion" class="form-control" />
+                <span asp-validation-for="Operacion" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <input asp-for="Observaciones" class="form-control" />
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="FechaAlta" class="control-label"></label>
+                <input asp-for="FechaAlta" class="form-control" />
+                <span asp-validation-for="FechaAlta" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Imagenes != null)
+{
+    @foreach (var img in Model.Imagenes)
+    {
+        <!-- Modal -->
+        <div class="modal fade" id="deleteImageModal-@img.Id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Eliminar Imagen</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        ¿Está seguro de querer eliminar esta imagen?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <form asp-action="DeleteImage" asp-route-id="@img.Id" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

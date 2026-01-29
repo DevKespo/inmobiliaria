@@ -1,0 +1,162 @@
+@model InmobiliariaWeb.Models.Inmueble
+
+@{
+    ViewData["Title"] = "Detalle Inmueble";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Left Column: Images -->
+        <div class="col-md-7">
+            <div id="carouselInmueble" class="carousel slide shadow rounded overflow-hidden" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    @if (Model.Imagenes != null && Model.Imagenes.Any())
+                    {
+                        var first = true;
+                        foreach (var img in Model.Imagenes)
+                        {
+                            <div class="carousel-item @(first ? "active" : "")">
+                                <img src="@img.Ruta" class="d-block w-100" style="height: 500px; object-fit: cover;" alt="Imagen Inmueble">
+                            </div>
+                            first = false;
+                        }
+                    }
+                    else
+                    {
+                        <div class="carousel-item active">
+                            <div class="d-flex justify-content-center align-items-center bg-secondary text-white" style="height: 400px;">
+                                <h3>Sin Imágenes</h3>
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (Model.Imagenes != null && Model.Imagenes.Count > 1)
+                {
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselInmueble" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselInmueble" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Right Column: Details -->
+        <div class="col-md-5">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h2 class="card-title text-primary mb-0">@Model.Direccion</h2>
+                         @if (Model.Disponible)
+                        {
+                            <span class="badge bg-success fs-6">Disponible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-6">No Disponible</span>
+                        }
+                    </div>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-info fs-6">@Model.Codigo</span>
+                    </div>
+                    
+                    <h3 class="text-white mb-4">@Html.DisplayFor(model => model.Moneda) @Html.DisplayFor(model => model.Precio)</h3>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-dark">
+                                <small class="text-muted d-block">Operación</small>
+                                <span class="fw-bold">@Model.Operacion</span>
+                            </div>
+                        </div>
+                         <div class="col-6">
+                            <div class="p-2 border rounded bg-dark">
+                                <small class="text-muted d-block">Tipo</small>
+                                <span class="fw-bold">@Model.Tipo</span>
+                            </div>
+                        </div>
+                         <div class="col-6">
+                            <div class="p-2 border rounded bg-dark">
+                                <small class="text-muted d-block">Localidad</small>
+                                <span class="fw-bold">@Model.Localidad</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-4">
+                        <h5 class="text-success"><i class="bi bi-person-fill"></i> Personas Asociadas</h5>
+                        <ul class="list-group list-group-flush bg-transparent">
+                            <li class="list-group-item bg-transparent text-white d-flex justify-content-between align-items-center px-0">
+                                <span>Propietario(s)</span>
+                                <span>
+                                    @if (Model.Detalles != null && Model.Detalles.Any(d => d.Rol == "Propietario"))
+                                    {
+                                        @foreach (var d in Model.Detalles.Where(d => d.Rol == "Propietario"))
+                                        {
+                                            <a asp-controller="Clientes" asp-action="Details" asp-route-id="@d.ClienteId" class="text-decoration-none">@d.Cliente.Nombre</a><br/>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <em class="text-muted">Sin asignar</em>
+                                    }
+                                </span>
+                            </li>
+                            <li class="list-group-item bg-transparent text-white d-flex justify-content-between align-items-center px-0">
+                                <span>Inquilino</span>
+                                <span>
+                                     @if (Model.Detalles != null && Model.Detalles.Any(d => d.Rol == "Inquilino"))
+                                    {
+                                        var inquilino = Model.Detalles.First(d => d.Rol == "Inquilino");
+                                         <a asp-controller="Clientes" asp-action="Details" asp-route-id="@inquilino.ClienteId" class="text-decoration-none text-info">@inquilino.Cliente.Nombre</a>
+                                    }
+                                    else
+                                    {
+                                        <em class="text-muted">--</em>
+                                    }
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-auto">
+                        <div class="d-grid gap-2">
+                             <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-outline-primary">Editar Información</a>
+                             <a asp-action="Index" class="btn btn-link text-muted">Volver al listado</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Observations Row -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h4 class="card-title text-primary">Observaciones</h4>
+                    <p class="card-text">
+                        @if(!string.IsNullOrEmpty(Model.Observaciones)) 
+                        {
+                            @Model.Observaciones
+                        } 
+                        else 
+                        {
+                             <span class="text-muted fst-italic">Sin observaciones registradas.</span>
+                        }
+                    </p>
+                    <p class="text-muted small mb-0 text-end">
+                        Fecha de Alta: @Model.FechaAlta.ToShortDateString()
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

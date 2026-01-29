@@ -1,0 +1,160 @@
+@model IEnumerable<InmobiliariaWeb.Models.Inmueble>
+
+@{
+    ViewData["Title"] = "indice";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
+</p>
+
+<form asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-1">
+        <input type="text" name="codigo" class="form-control" placeholder="Código" value="@Context.Request.Query["codigo"]">
+    </div>
+    <div class="col-md-2">
+        <input type="text" name="direccion" class="form-control" placeholder="Dirección" value="@Context.Request.Query["direccion"]">
+    </div>
+    <div class="col-md-2">
+        <input type="text" name="localidad" class="form-control" placeholder="Localidad" value="@Context.Request.Query["localidad"]">
+    </div>
+    <div class="col-md-2">
+        <select name="operacion" class="form-select">
+            <option value="">Operación...</option>
+            <option value="Venta" selected="@(Context.Request.Query["operacion"] == "Venta" ? "selected" : null)">Venta</option>
+            <option value="Alquiler" selected="@(Context.Request.Query["operacion"] == "Alquiler" ? "selected" : null)">Alquiler</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="disponible" class="form-select">
+            <option value="">Disponibilidad...</option>
+            <option value="true" selected="@(Context.Request.Query["disponible"] == "true" ? "selected" : null)">Disponible</option>
+            <option value="false" selected="@(Context.Request.Query["disponible"] == "false" ? "selected" : null)">No Disponible</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                Imagen
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Codigo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Tipo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Direccion)
+            </th>
+            <th class="text-center">
+                Disp.
+            </th>
+            <th>
+                Propietarios
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Localidad)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Precio)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Operacion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Observaciones)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaAlta)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr class="align-middle">
+            <td>
+                @if (item.Imagenes != null && item.Imagenes.Any())
+                {
+                    <img src="@item.Imagenes.First().Ruta" alt="Thumbnail" style="width: 80px; height: 80px; object-fit: cover;" class="rounded" />
+                }
+                else
+                {
+                    <span class="text-muted">Sin imagen</span>
+                }
+            </td>
+            <td>
+                <span class="badge bg-info">@Html.DisplayFor(modelItem => item.Codigo)</span>
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Tipo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Direccion)
+            </td>
+            <td class="text-center">
+                @if (item.Disponible)
+                {
+                    <span class="badge bg-success">Sí</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">No</span>
+                }
+            </td>
+            <td>
+                @if (item.Detalles != null && item.Detalles.Any())
+                {
+                    <ul class="list-unstyled mb-0 small">
+                        @foreach (var detalle in item.Detalles)
+                        {
+                            <li>
+                                <a asp-controller="Clientes" asp-action="Details" asp-route-id="@detalle.ClienteId">@detalle.Cliente.Nombre</a> 
+                                @if(detalle.Rol == "Inquilino") {
+                                    <span class="badge bg-info text-dark">Inq</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <span class="text-muted small">Sin asignar</span>
+                }
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Localidad)
+            </td>
+            <td class="text-nowrap">
+                <b>@Html.DisplayFor(modelItem => item.Moneda)</b> @Html.DisplayFor(modelItem => item.Precio)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Operacion)
+            </td>
+            <td class="small text-muted">
+                @Html.DisplayFor(modelItem => item.Observaciones)
+            </td>
+            <td class="small">
+                @item.FechaAlta.ToShortDateString()
+            </td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary">Edit</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info">Details</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Delete</a>
+                </div>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
